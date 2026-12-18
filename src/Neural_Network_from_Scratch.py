@@ -10,7 +10,8 @@ class NeuralNetwork:
         self.W = [rng.standard_normal((layers[i], layers[i + 1])) * np.sqrt(2 / layers[i])
                   for i in range(self.n_layers)]
         self.b = [np.zeros((1, layers[i + 1])) for i in range(self.n_layers)]
-        self.loss_path = []
+        self.loss_path_training = []
+        self.loss_path_testing = []
 
     @staticmethod
     def _softmax(z):
@@ -38,7 +39,7 @@ class NeuralNetwork:
             self.W[l] -= self.lr * dW
             self.b[l] -= self.lr * db
 
-    def training(self, X, Y, epochs: int, batch_size: int = 32):
+    def training(self, X, Y, epochs: int, batch_size: int = 32,X_test=None,Y_test=None):
         n = len(X)                               
         for _ in range(epochs):
             idx = self.rng.permutation(n)
@@ -47,10 +48,14 @@ class NeuralNetwork:
                 z, a = self._forward(X[batch])
                 self._backward(z, a, Y[batch])
             _, a = self._forward(X)
-            self.loss_path.append(-np.mean(np.sum(Y * np.log(a[-1] + 1e-12), axis=1)))
-
+            self.loss_path_training.append(-np.mean(np.sum(Y * np.log(a[-1] + 1e-12), axis=1)))
+            if X_test is not None and Y_test is not None:
+                _, a_test = self._forward(X_test)
+                self.loss_path_testing.append(-np.mean(np.sum(Y_test * np.log(a_test[-1] + 1e-12), axis=1)))
+                
     def predict(self, X):
-        return np.argmax(self._forward(X)[1][-1], axis=1)
- 
+        _, a = self._forward(X)
+        return np.argmax(a[-1], axis=1)
+        
     def accuracy(self, X, y):
         return np.mean(self.predict(X) == y)
