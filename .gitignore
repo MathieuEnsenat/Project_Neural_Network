@@ -1,6 +1,21 @@
-
+# Environnements virtuels
 .venv/
-.venv-1/
+venv/
+
+# Cache Python
 __pycache__/
-*.pyc
+*.py[cod]
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Modèles entraînés (PyTorch / NumPy)
+*.pt
+*.pth
+*.ckpt
+*.npy
+*.npz
+
+# Système & éditeur
 .DS_Store
+.vscode/
