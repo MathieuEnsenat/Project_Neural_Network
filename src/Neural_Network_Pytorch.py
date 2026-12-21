@@ -11,8 +11,12 @@ class NeuralNetworkPytorch(nn.Module):
             nn.Flatten(),
             nn.Linear(784, 128),
             nn.ReLU(),
-            nn.Linear(128, 10),   
+            nn.Linear(128, 10),
         )
+        for layer in self.layers:
+            if isinstance(layer, nn.Linear):
+                nn.init.kaiming_normal_(layer.weight, nonlinearity="relu")
+                nn.init.zeros_(layer.bias)
         self.train_loss_path = []
         self.test_loss_path = []
 
